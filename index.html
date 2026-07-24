@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diabetic Foot Ulcer & Osteomyelitis · Complete Clinical Decision Tool</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f1f6fb;
+      color: #1a2634;
+      padding: 1.8rem 1.2rem;
+      line-height: 1.6;
+    }
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b1e33, #1a5c8a);
+      padding: 2rem 2.5rem;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      margin-bottom: 2rem;
+      color: white;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header h1 span {
+      background: rgba(255,255,255,0.2);
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+    .subhead {
+      color: rgba(255,255,255,0.9);
+      margin-top: 8px;
+      font-weight: 400;
+      font-size: 1.1rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 0.8rem 1.8rem;
+      background: white;
+      border: 2px solid #e2ecf5;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #2d577b;
+      font-size: 0.95rem;
+    }
+    .nav-tab.active {
+      background: #1a5c8a;
+      color: white;
+      border-color: #1a5c8a;
+      box-shadow: 0 4px 12px rgba(26,92,138,0.3);
+    }
+    .nav-tab:hover:not(.active) {
+      background: #f4f9ff;
+      border-color: #1a5c8a;
+    }
+
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    .glossary {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid #e2ecf5;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+      gap: 0.5rem 1rem;
+      margin-top: 0.5rem;
+    }
+    .glossary-item {
+      background: #f4f9ff;
+      padding: 0.3rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+    }
+    .glossary-item strong { color: #124b72; }
+
+    /* tree container */
+    .tree-container {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      border: 1px solid #e2ecf5;
+      margin-bottom: 2rem;
+    }
+    .tree-step {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 1.2rem 1.8rem;
+      margin-bottom: 1.2rem;
+      border-left: 5px solid #1a6da0;
+      transition: 0.2s;
+    }
+    .tree-step .question {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #0a2942;
+      margin-bottom: 0.4rem;
+    }
+    .tree-step .context {
+      color: #2d577b;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0.6rem 0 0.2rem;
+    }
+    .btn-yes, .btn-no, .btn-maybe {
+      border: none;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .btn-yes {
+      background: #1a7a4a;
+      color: white;
+    }
+    .btn-yes:hover { background: #0f5f37; }
+    .btn-no {
+      background: #b13e3e;
+      color: white;
+    }
+    .btn-no:hover { background: #8f2e2e; }
+    .btn-maybe {
+      background: #d4830a;
+      color: white;
+    }
+    .btn-maybe:hover { background: #b06d08; }
+    .btn-yes.active, .btn-no.active, .btn-maybe.active {
+      outline: 3px solid #1a5c8a;
+      outline-offset: 2px;
+    }
+    .result-box {
+      margin-top: 0.8rem;
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      background: #eaf2f9;
+      border-left: 4px solid #1a6da0;
+      display: none;
+      font-size: 0.95rem;
+    }
+    .result-box.show { display: block; }
+    .result-box strong { color: #0a2942; }
+    .result-box.warning {
+      background: #fff3cd;
+      border-left-color: #ffc107;
+    }
+    .result-box.success {
+      background: #d4edda;
+      border-left-color: #28a745;
+    }
+
+    /* dosing cards */
+    .dosing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0 1rem;
+    }
+    .dosing-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      border: 1px solid #e2ecf5;
+    }
+    .dosing-card h4 {
+      color: #0a2942;
+      font-weight: 600;
+      font-size: 1rem;
+      border-bottom: 2px solid #dbe6f0;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+    .dosing-card .drug {
+      font-weight: 600;
+      color: #134b72;
+    }
+    .dosing-card .dose {
+      font-size: 0.9rem;
+      margin: 0.2rem 0 0.4rem 0.8rem;
+      color: #1f3f58;
+    }
+    .dosing-card .note {
+      font-size: 0.8rem;
+      color: #3d5a78;
+      margin-top: 0.3rem;
+      background: #eaf2f9;
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+    }
+    .dosing-card .alert {
+      background: #fff3cd;
+      border-left: 3px solid #ffc107;
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    /* biomarker table */
+    .biomarker-section {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      margin: 1.8rem 0 2rem;
+      border: 1px solid #e2ecf5;
+    }
+    .biomarker-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 0.8rem;
+    }
+    .biomarker-table th {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      background: #eef3f9;
+      font-weight: 600;
+      color: #1f4a69;
+    }
+    .biomarker-table td {
+      padding: 0.5rem 0.5rem;
+      border-bottom: 1px solid #eaeef5;
+      vertical-align: top;
+    }
+    .biomarker-table tr:last-child td { border-bottom: none; }
+
+    .interactive {
+      background: white;
+      border-radius: 24px;
+      padding: 1.8rem 2rem;
+      border: 1px solid #e2ecf5;
+      margin-top: 0.5rem;
+    }
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: 1.2rem 0 1.8rem;
+    }
+    .filter-btn {
+      background: #eef3f9;
+      border: none;
+      padding: 0.5rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #1d4460;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .filter-btn.active {
+      background: #1a5c8a;
+      color: white;
+    }
+    .filter-btn:hover { background: #d0e0ef; }
+    .filter-btn.active:hover { background: #124a73; }
+
+    .rec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .rec-table th {
+      text-align: left;
+      padding: 0.6rem 0.3rem 0.6rem 0;
+      font-weight: 600;
+      color: #1f4a69;
+      border-bottom: 2px solid #dbe6f0;
+    }
+    .rec-table td {
+      padding: 0.7rem 0.3rem 0.7rem 0;
+      border-bottom: 1px solid #eaeef5;
+      vertical-align: top;
+    }
+    .rec-table tr:last-child td { border-bottom: none; }
+
+    .offloading-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .offloading-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 2px solid #e2ecf5;
+      transition: all 0.2s;
+    }
+    .offloading-card:hover {
+      border-color: #1a6da0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .offloading-card h4 {
+      color: #0a2942;
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .offloading-card .indication {
+      background: #eaf2f9;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      display: inline-block;
+      margin-bottom: 0.8rem;
+    }
+    .offloading-card .evidence {
+      font-size: 0.85rem;
+      color: #2d577b;
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #e2ecf5;
+    }
+
+    .footnote {
+      margin-top: 2rem;
+      background: #f2f8fe;
+      padding: 1.2rem 1.8rem;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      border-left: 4px solid #3f8ab3;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .team-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border-left: 4px solid;
+    }
+    .team-card.pt { border-left-color: #2196F3; }
+    .team-card.ot { border-left-color: #4CAF50; }
+    .team-card.nursing { border-left-color: #FF9800; }
+    .team-card h4 {
+      font-weight: 600;
+      color: #0a2942;
+      margin-bottom: 0.8rem;
+    }
+    .team-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .team-card li {
+      padding: 0.3rem 0;
+      font-size: 0.9rem;
+      color: #2d577b;
+    }
+    .team-card li:before {
+      content: "✓ ";
+      color: #1a7a4a;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1024px) {
+      .dosing-grid { grid-template-columns: 1fr; }
+      .offloading-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .header h1 { font-size: 1.4rem; }
+      .nav-tab { padding: 0.6rem 1.2rem; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>🦶 Diabetic Foot Ulcer & Osteomyelitis <span>Complete Care Tool</span></h1>
+    <div class="subhead">Diagnosis · Antibiotics · Offloading · PT/OT · Wound Care · Biomarkers — US · CAN · EU</div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('decision')">🧩 Decision Tree</button>
+    <button class="nav-tab" onclick="switchTab('offloading')">👟 Offloading & Devices</button>
+    <button class="nav-tab" onclick="switchTab('rehab')">🏃 PT/OT & Rehab</button>
+    <button class="nav-tab" onclick="switchTab('woundcare')">🩹 Wound Care & Una Boots</button>
+    <button class="nav-tab" onclick="switchTab('antibiotics')">💊 Antibiotics & Dosing</button>
+    <button class="nav-tab" onclick="switchTab('guidelines')">📋 Regional Guidelines</button>
+  </div>
+
+  <!-- ====== TAB 1: DECISION TREE ====== -->
+  <div class="tab-content active" id="tab-decision">
+    <!-- GLOSSARY -->
+    <div class="glossary">
+      <h3 style="font-weight:600; color:#0a2942; font-size:1.05rem; margin-bottom:0.2rem;">📖 Key Abbreviations</h3>
+      <div class="glossary-grid">
+        <div class="glossary-item"><strong>DFU</strong> = Diabetic Foot Ulcer</div>
+        <div class="glossary-item"><strong>DFI</strong> = Diabetic Foot Infection</div>
+        <div class="glossary-item"><strong>DFO</strong> = Diabetic Foot Osteomyelitis</div>
+        <div class="glossary-item"><strong>PTB</strong> = Probe-to-Bone test</div>
+        <div class="glossary-item"><strong>TCC</strong> = Total Contact Cast</div>
+        <div class="glossary-item"><strong>RCW</strong> = Removable Cast Walker</div>
+        <div class="glossary-item"><strong>ABI</strong> = Ankle-Brachial Index</div>
+        <div class="glossary-item"><strong>TBI</strong> = Toe-Brachial Index</div>
+        <div class="glossary-item"><strong>PAD</strong> = Peripheral Arterial Disease</div>
+        <div class="glossary-item"><strong>NPWT</strong> = Negative Pressure Wound Therapy</div>
+        <div class="glossary-item"><strong>HBOT</strong> = Hyperbaric Oxygen Therapy</div>
+        <div class="glossary-item"><strong>OPAT</strong> = Outpatient Parenteral Antimicrobial Therapy</div>
+      </div>
+    </div>
+
+    <div class="tree-container">
+      <h2 style="font-weight:600; color:#0a2942; margin-bottom:1.2rem;">🧩 Diagnostic & Treatment Decision Tree</h2>
+      <p style="color:#2d577b; margin-bottom:1.2rem;">Comprehensive approach based on IWGDF/IDSA 2023 guidelines with integrated PT/OT and offloading decisions.</p>
+
+      <!-- Step 1: Infection Assessment -->
+      <div class="tree-step" id="step1">
+        <div class="question">1. Does the ulcer show ≥2 signs of infection? (erythema, warmth, swelling, pain, purulent discharge)</div>
+        <div class="context">DFI diagnosis is clinical per IWGDF/IDSA 2023. Systemic signs: fever, leukocytosis, hyperglycemia.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(1,'yes')">✅ Yes — Infected</button>
+          <button class="btn-no" onclick="selectStep(1,'no')">❌ No — Not Infected</button>
+        </div>
+        <div class="result-box" id="result1"></div>
+      </div>
+
+      <!-- Step 2: Vascular Assessment -->
+      <div class="tree-step" id="step2" style="display:none;">
+        <div class="question">2. Assess vascular status: Are pedal pulses palpable? ABI ≥0.9? TBI ≥0.7?</div>
+        <div class="context">PAD significantly impairs healing and antibiotic delivery. Refer to vascular surgery if ABI <0.5.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(2,'yes')">✅ Adequate perfusion</button>
+          <button class="btn-no" onclick="selectStep(2,'no')">❌ PAD suspected</button>
+        </div>
+        <div class="result-box warning" id="result2"></div>
+      </div>
+
+      <!-- Step 3: Infection Severity -->
+      <div class="tree-step" id="step3" style="display:none;">
+        <div class="question">3. Severity: Cellulitis >2 cm? Deep tissue involvement? Systemic signs?</div>
+        <div class="context">IWGDF/IDSA classification: Mild (superficial, ≤2 cm) vs Moderate/Severe.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(3,'yes')">✅ Moderate/Severe</button>
+          <button class="btn-no" onclick="selectStep(3,'no')">❌ Mild</button>
+        </div>
+        <div class="result-box" id="result3"></div>
+      </div>
+
+      <!-- Step 4: Osteomyelitis Screening -->
+      <div class="tree-step" id="step4" style="display:none;">
+        <div class="question">4. Suspect DFO? Perform PTB + X-ray + ESR/CRP/PCT.</div>
+        <div class="context">PTB sensitivity 87%, specificity 83%. If positive + elevated biomarkers → high suspicion.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(4,'yes')">✅ DFO suspected</button>
+          <button class="btn-no" onclick="selectStep(4,'no')">❌ Low suspicion</button>
+        </div>
+        <div class="result-box" id="result4"></div>
+      </div>
+
+      <!-- Step 5: Confirm DFO -->
+      <div class="tree-step" id="step5" style="display:none;">
+        <div class="question">5. MRI (or WBC SPECT/PET if MRI contraindicated) to confirm DFO?</div>
+        <div class="context">Bone biopsy (culture + histology) is gold standard. MRI preferred per IWGDF/IDSA.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(5,'yes')">✅ MRI confirms DFO</button>
+          <button class="btn-no" onclick="selectStep(5,'no')">❌ Negative/Inconclusive</button>
+        </div>
+        <div class="result-box" id="result5"></div>
+      </div>
+
+      <!-- Step 6: Surgical vs Medical -->
+      <div class="tree-step" id="step6" style="display:none;">
+        <div class="question">6. Surgical resection feasible? (forefoot, minor amputation, adequate debridement)</div>
+        <div class="context">Surgery preferred for extensive bone destruction, abscess, or PAD limiting antibiotics.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(6,'yes')">✅ Surgical resection</button>
+          <button class="btn-no" onclick="selectStep(6,'no')">❌ Medical therapy only</button>
+        </div>
+        <div class="result-box" id="result6"></div>
+      </div>
+
+      <!-- Step 7: Offloading Selection -->
+      <div class="tree-step" id="step7" style="display:none;">
+        <div class="question">7. Select appropriate offloading: Where is the ulcer located?</div>
+        <div class="context">Offloading is MANDATORY for all DFUs. Choice depends on ulcer location and patient factors.</div>
+        <div class="btn-group">
+          <button class="btn-yes" onclick="selectStep(7,'plantar')">👣 Plantar (forefoot/midfoot)</button>
+          <button class="btn-maybe" onclick="selectStep(7,'heel')">🦶 Heel</button>
+          <button class="btn-no" onclick="selectStep(7,'nonplantar')">📍 Non-plantar</button>
+        </div>
+        <div class="result-box success" id="result7"></div>
+      </div>
+
+      <div style="background:#eaf2f9; border-radius:16px; padding:1rem 1.5rem; margin-top:0.8rem; font-size:0.9rem;">
+        <strong>📌 Clinical Pearl:</strong> All patients require multidisciplinary care — podiatry, PT/OT, vascular, endocrinology, and infectious disease as indicated. Remission defined as 6 months without recurrence.
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TAB 2: OFFLOADING DEVICES ====== -->
+  <div class="tab-content" id="tab-offloading">
+    <div style="background:white; border-radius:24px; padding:2rem; border:1px solid #e2ecf5;">
+      <h2 style="font-weight:600; color:#0a2942; margin-bottom:0.5rem;">👟 Pressure Offloading Devices & Techniques</h2>
+      <p style="color:#2d577b; margin-bottom:1.5rem;">IWGDF 2023: Offloading is the SINGLE MOST IMPORTANT intervention for DFU healing. Non-removable devices superior to removable ones.</p>
+      
+      <div class="offloading-grid">
+        <div class="offloading-card">
+          <h4>🏆 Total Contact Cast (TCC)</h4>
+          <span class="indication">Gold Standard — Plantar DFU</span>
+          <p><strong>Evidence:</strong> Heals 90% of plantar ulcers in 6-8 weeks (Level 1 evidence)</p>
+          <p><strong>Technique:</strong> Custom-molded plaster/fiberglass cast from toes to below knee. Minimal padding. Changed weekly initially, then biweekly.</p>
+          <p><strong>Contraindications:</strong> Active infection, severe PAD (ABI <0.5), excessive drainage, non-adherence</p>
+          <p><strong>Pressure reduction:</strong> 84-92% peak plantar pressure reduction</p>
+          <div class="evidence">IWGDF 2023: Strong recommendation. Should be first-line for plantar forefoot/midfoot ulcers without infection.</div>
+        </div>
+
+        <div class="offloading-card">
+          <h4>👢 Removable Cast Walker (RCW)</h4>
+          <span class="indication">Alternative to TCC</span>
+          <p><strong>Evidence:</strong> Effective when rendered non-removable (iTCC — "instant TCC")</p>
+          <p><strong>Types:</strong> Standard RCW, RCW with custom insole, DH Pressure Relief Walker</p>
+          <p><strong>Advantage:</strong> Removable for wound inspection and dressing changes</p>
+          <p><strong>Disadvantage:</strong> Lower adherence — patients often remove at home</p>
+          <p><strong>Pressure reduction:</strong> 50-65% (improves when wrapped with cohesive bandage)</p>
+          <div class="evidence">Consider iTCC technique: wrap RCW with cohesive bandage or casting tape to prevent removal.</div>
+        </div>
+
+        <div class="offloading-card">
+          <h4>🩴 Therapeutic Footwear</h4>
+          <span class="indication">Prevention & Post-healing</span>
+          <p><strong>Types:</strong> Extra-depth shoes, custom-molded shoes, rocker-bottom soles</p>
+          <p><strong>Pressure reduction:</strong> 30-50% with custom insoles</p>
+          <p><strong>Prescription:</strong> Custom-molded total contact inserts (TCI) with metatarsal pad</p>
+          <p><strong>Post-healing:</strong> Essential for recurrence prevention — 60% recurrence at 1 year without proper footwear</p>
+          <div class="evidence">IWGDF 2023: Prescribe therapeutic footwear for all patients with healed DFU to prevent recurrence.</div>
+        </div>
+
+        <div class="offloading-card">
+          <h4>🦶 Felted Foam & Padding</h4>
+          <span class="indication">Temporary / Adjunctive</span>
+          <p><strong>Technique:</strong> Adhesive felt padding cut to offload specific ulcer site</p>
+          <p><strong>Best for:</strong> Small ulcers, interdigital lesions, temporary use while awaiting TCC/RCW</p>
+          <p><strong>Pressure reduction:</strong> 30-40%</p>
+          <p><strong>Limitations:</strong> Requires frequent replacement (every 2-3 days), not for infected wounds</p>
+          <div class="evidence">Useful as bridging therapy or for patients who cannot tolerate TCC/RCW.</div>
+        </div>
+
+        <div class="offloading-card">
+          <h4>🩳 Half-Shoes & Wedge Shoes</h4>
+          <span class="indication">Forefoot Offloading</span>
+          <p><strong>Types:</strong> Darco Med-Surg shoe, wedge-sole postoperative shoe</p>
+          <p><strong>Best for:</strong> Post-surgical forefoot wounds, toe ulcers</p>
+          <p><strong>Pressure reduction:</strong> 40-60% at forefoot</p>
+          <p><strong>Advantage:</strong> Lightweight, easy to apply, allows heel weight-bearing</p>
+          <div class="evidence">Ideal for post-amputation or post-debridement offloading of forefoot.</div>
+        </div>
+
+        <div class="offloading-card">
+          <h4>🦿 Advanced Offloading</h4>
+          <span class="indication">Complex Cases</span>
+          <p><strong>Knee Scooter (Roll-A-Bout):</strong> Complete non-weight bearing, better compliance than crutches</p>
+          <p><strong>Patellar Tendon Bearing (PTB) Orthosis:</strong> For midfoot/hindfoot ulcers</p>
+          <p><strong>Charcot Restraint Orthotic Walker (CROW):</strong> For Charcot foot with deformity</p>
+          <p><strong>iTCC Technique:</strong> RCW wrapped with fiberglass casting tape to prevent removal</p>
+          <div class="evidence">Consider for patients who fail standard offloading or have complex deformities.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; background:#f4f9ff; padding:1.5rem; border-radius:16px;">
+        <h4 style="color:#0a2942;">📊 Offloading Selection Algorithm</h4>
+        <table class="biomarker-table">
+          <thead>
+            <tr><th>Ulcer Location</th><th>First Line</th><th>Alternative</th><th>Contraindicated</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Plantar forefoot</td><td>TCC or iTCC</td><td>RCW + felt padding</td><td>Standard shoes without insole</td></tr>
+            <tr><td>Plantar midfoot</td><td>TCC / CROW</td><td>RCW with rocker sole</td><td>Flexible shoes</td></tr>
+            <tr><td>Heel</td><td>Heel relief boot / TCC</td><td>Pressure-relief mattress overlay</td><td>Flat shoes</td></tr>
+            <tr><td>Toes (dorsal/interdigital)</td><td>Extra-depth shoes</td><td>Surgical shoe + toe spacer</td><td>Tight footwear</td></tr>
+            <tr><td>Post-surgical forefoot</td><td>Half-shoe / wedge shoe</td><td>Knee scooter NWB</td><td>Weight-bearing without device</td></tr>
+            <tr><td>Charcot foot (active)</td><td>CROW / TCC</td><td>Custom AFO with rocker sole</td><td>Standard RCW</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TAB 3: PT/OT & REHAB ====== -->
+  <div class="tab-content" id="tab-rehab">
+    <div style="background:white; border-radius:24px; padding:2rem; border:1px solid #e2ecf5;">
+      <h2 style="font-weight:600; color:#0a2942; margin-bottom:0.5rem;">🏃 Physical Therapy & Occupational Therapy</h2>
+      <p style="color:#2d577b; margin-bottom:1.5rem;">Multidisciplinary rehabilitation is essential for functional recovery, fall prevention, and long-term outcomes.</p>
+
+      <div class="team-grid">
+        <!-- Physical Therapy -->
+        <div class="team-card pt">
+          <h4>🏃 Physical Therapy</h4>
+          <ul>
+            <li><strong>Gait training</strong> with offloading device — proper use of TCC/RCW/knee scooter</li>
+            <li><strong>Balance training</strong> — 5x increased fall risk with offloading devices</li>
+            <li><strong>Strengthening:</strong> Hip abductors, quadriceps, core — critical for non-weight bearing limb</li>
+            <li><strong>Range of motion:</strong> Ankle, subtalar, MTP joints to prevent contractures</li>
+            <li><strong>Proprioception training</strong> — especially if neuropathy present</li>
+            <li><strong>NWB exercises:</strong> Seated upper/lower body, aquatic therapy if wound sealed</li>
+            <li><strong>Transfer training:</strong> Bed ↔ chair ↔ toilet safety</li>
+            <li><strong>Endurance:</strong> Upper body ergometer, seated cardio to maintain fitness</li>
+          </ul>
+        </div>
+
+        <!-- Occupational Therapy -->
+        <div class="team-card ot">
+          <h4>🛠️ Occupational Therapy</h4>
+          <ul>
+            <li><strong>ADL assessment:</strong> Dressing, bathing, toileting with offloading device</li>
+            <li><strong>Home safety evaluation:</strong> Remove tripping hazards, install grab bars</li>
+            <li><strong>Adaptive equipment:</strong> Shower chair, raised toilet seat, long-handled reacher</li>
+            <li><strong>Footwear education:</strong> Proper donning/doffing, daily foot inspection</li>
+            <li><strong>Kitchen safety:</strong> Seated meal prep, avoiding burns (neuropathy risk)</li>
+            <li><strong>Work modifications:</strong> Sedentary duty, workstation assessment</li>
+            <li><strong>Community mobility:</strong> Driving assessment (right foot wounds)</li>
+            <li><strong>Diabetic self-management:</strong> Glucose monitoring accessibility</li>
+          </ul>
+        </div>
+
+        <!-- Wound Care Nursing -->
+        <div class="team-card nursing">
+          <h4>🩹 Wound Care Nursing</h4>
+          <ul>
+            <li><strong>Sharp debridement</strong> of callus and non-viable tissue (weekly to biweekly)</li>
+            <li><strong>Moisture balance:</strong> Appropriate dressing selection (see wound care tab)</li>
+            <li><strong>Infection surveillance:</strong> Monitor for increasing erythema, drainage, odor</li>
+            <li><strong>Peri-wound skin protection:</strong> Barrier creams, moisture management</li>
+            <li><strong>Patient education:</strong> Daily wound inspection using mirror</li>
+            <li><strong>Compression therapy:</strong> If edema present AND ABI ≥0.8</li>
+            <li><strong>Documentation:</strong> Standardized wound measurements, photography</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; background:#f4f9ff; padding:1.5rem; border-radius:16px;">
+        <h4 style="color:#0a2942;">📋 Rehabilitation Timeline</h4>
+        <table class="biomarker-table">
+          <thead>
+            <tr><th>Phase</th><th>Timing</th><th>PT Goals</th><th>OT Goals</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Acute (NWB)</strong></td>
+              <td>Weeks 0-2</td>
+              <td>Bed mobility, transfers, seated exercises, pain management</td>
+              <td>Home setup, ADL adaptations, caregiver training</td>
+            </tr>
+            <tr>
+              <td><strong>Subacute</strong></td>
+              <td>Weeks 2-6</td>
+              <td>Gait with device, balance, progressive strengthening</td>
+              <td>IADL retraining, work readiness, diabetic education</td>
+            </tr>
+            <tr>
+              <td><strong>Healing</strong></td>
+              <td>Weeks 6-12</td>
+              <td>Transition to footwear, proprioception, endurance building</td>
+              <td>Community reintegration, driving assessment, work simulation</td>
+            </tr>
+            <tr>
+              <td><strong>Maintenance</strong></td>
+              <td>3-12 months</td>
+              <td>Long-term exercise program, fall prevention, activity modification</td>
+              <td>Footwear compliance, recurrence prevention, lifestyle integration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TAB 4: WOUND CARE & UNA BOOTS ====== -->
+  <div class="tab-content" id="tab-woundcare">
+    <div style="background:white; border-radius:24px; padding:2rem; border:1px solid #e2ecf5;">
+      <h2 style="font-weight:600; color:#0a2942; margin-bottom:0.5rem;">🩹 Advanced Wound Care, Una Boots & Compression</h2>
+      <p style="color:#2d577b; margin-bottom:1.5rem;">Evidence-based wound bed preparation and compression strategies for diabetic foot ulcers.</p>
+
+      <div class="offloading-grid">
+        <!-- Una Boot -->
+        <div class="offloading-card">
+          <h4>🦵 Unna Boot (Zinc Paste Bandage)</h4>
+          <span class="indication">Venous stasis ulcers — CAUTION in DFU</span>
+          <p><strong>Composition:</strong> Gauze bandage impregnated with zinc oxide, calamine, and glycerin</p>
+          <p><strong>Mechanism:</strong> Provides semi-rigid compression (18-24 mmHg at ankle), reduces edema, promotes venous return</p>
+          <p><strong>Application:</strong> Applied from toes to below knee in a spiral fashion. Dries to form a rigid cast. Changed every 5-7 days.</p>
+          <p><strong>DFU-Specific Caution:</strong> ONLY use in DFU if ABI ≥0.8 AND significant venous edema present. CONTRADICTED if arterial insufficiency suspected.</p>
+          <p><strong>Modification for DFU:</strong> Consider modified Unna boot with window cut over ulcer to allow dressing changes without boot removal.</p>
+          <div class="evidence">IWGDF 2023: Compression not routinely recommended for pure neuropathic DFU. Reserve for mixed venous/neuropathic ulcers with confirmed adequate arterial perfusion.</div>
+        </div>
+
+        <!-- Multi-layer Compression -->
+        <div class="offloading-card">
+          <h4>🩹 Multi-layer Compression Wraps</h4>
+          <span class="indication">Mixed DFU with venous disease</span>
+          <p><strong>Types:</strong> 2-layer (Coban 2), 4-layer (Profore), Tubular compression (Tubigrip)</p>
+          <p><strong>2-Layer System:</strong> Comfort layer + compression layer; 40 mmHg at ankle</p>
+          <p><strong>4-Layer System:</strong> Graduated compression — highest at ankle, decreasing proximally</p>
+          <p><strong>For DFU:</strong> Use reduced compression (18-25 mmHg) if ABI 0.6-0.8; AVOID if ABI <0.6</p>
+          <div class="evidence">Always confirm ABI/TBI before compression. Consider vascular surgery referral if ABI <0.5.</div>
+        </div>
+
+        <!-- NPWT -->
+        <div class="offloading-card">
+          <h4>🔬 Negative Pressure Wound Therapy (NPWT)</h4>
+          <span class="indication">Post-debridement DFU, surgical wounds</span>
+          <p><strong>Evidence:</strong> Accelerates granulation, reduces edema, promotes wound contraction</p>
+          <p><strong>Settings:</strong> -125 mmHg continuous or intermittent. Change dressing every 48-72 hours.</p>
+          <p><strong>Best for:</strong> Deep, clean, well-vascularized wounds after sharp debridement</p>
+          <p><strong>Contraindications:</strong> Active infection, exposed blood vessels, necrotic tissue, untreated osteomyelitis</p>
+          <div class="evidence">IWGDF 2023: Consider NPWT for post-surgical DFU wounds to accelerate healing. Not for routine use in non-surgical DFU.</div>
+        </div>
+
+        <!-- HBOT -->
+        <div class="offloading-card">
+          <h4>🏥 Hyperbaric Oxygen Therapy (HBOT)</h4>
+          <span class="indication">Refractory DFU, chronic osteomyelitis</span>
+          <p><strong>Mechanism:</strong> 100% O2 at 2-3 ATA; increases tissue oxygenation, enhances leukocyte killing, stimulates angiogenesis</p>
+          <p><strong>Protocol:</strong> 90-minute sessions, 5 days/week, 20-40 sessions total</p>
+          <p><strong>Indications:</strong> Wagner grade 3+ DFU not responding to 30+ days of standard care</p>
+          <p><strong>Contraindications:</strong> Untreated pneumothorax, concurrent chemotherapy (bleomycin, doxorubicin)</p>
+          <div class="evidence">IWGDF 2023: Weak recommendation. Consider only as adjunct when standard care fails. Requires specialized center.</div>
+        </div>
+
+        <!-- Advanced Dressings -->
+        <div class="offloading-card">
+          <h4>🩹 Modern Wound Dressings</h4>
+          <span class="indication">Moisture balance & infection control</span>
+          <p><strong>Alginates/Hydrofibers:</strong> For heavily exudative wounds — Aquacel, Kaltostat, calcium alginate</p>
+          <p><strong>Hydrogels:</strong> For dry/minimally exudative wounds — Intrasite gel, Duoderm gel</p>
+          <p><strong>Foams:</strong> Moderate exudate — Mepilex, Allevyn, Biatain</p>
+          <p><strong>Antimicrobial:</strong> Silver dressings (Acticoat, Aquacel Ag) for 2 weeks if critical colonization</p>
+          <p><strong>Collagen/Promogran:</strong> For stalled wounds — provides scaffold for granulation</p>
+          <div class="evidence">No single dressing superior. Choose based on exudate level, infection status, and wound depth.</div>
+        </div>
+
+        <!-- Cellular & Tissue Products -->
+        <div class="offloading-card">
+          <h4>🧬 Bioengineered Skin Substitutes</h4>
+          <span class="indication">Chronic non-healing DFU >4 weeks</span>
+          <p><strong>Types:</strong> Apligraf (bilayered), Dermagraft (dermal replacement), Oasis (SIS matrix)</p>
+          <p><strong>Evidence:</strong> May increase healing rates by 20-30% in chronic DFU</p>
+          <p><strong>Requirements:</strong> Adequate perfusion (ABI ≥0.6), no active infection, offloading in place</p>
+          <p><strong>Cost:</strong> High — typically reserved for refractory wounds after 4+ weeks of standard care</p>
+          <div class="evidence">Consider if no improvement after 4 weeks of evidence-based care including offloading.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; background:#fff3cd; padding:1.5rem; border-radius:16px; border-left:4px solid #ffc107;">
+        <h4 style="color:#856404;">⚠️ Compression Safety in DFU</h4>
+        <p><strong>Golden Rule:</strong> NEVER apply compression without first confirming arterial status.</p>
+        <p><strong>ABI Screening:</strong></p>
+        <ul style="margin-left:1.5rem; color:#2d577b;">
+          <li>ABI ≥0.8 → Full compression safe (35-40 mmHg)</li>
+          <li>ABI 0.6-0.8 → Reduced compression only (18-25 mmHg)</li>
+          <li>ABI 0.5-0.6 → Vascular consult before ANY compression</li>
+          <li>ABI <0.5 → ABSOLUTELY NO compression — urgent vascular referral</li>
+        </ul>
+        <p style="margin-top:0.8rem;"><strong>Modified Unna Boot Protocol for DFU:</strong> Cut a window over the ulcer site. Apply primary dressing to wound. Wrap foot/leg with Unna boot, leaving ulcer window exposed for dressing changes. Apply secondary non-adherent cover over window. Change primary wound dressing daily, Unna boot weekly.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TAB 5: ANTIBIOTICS & DOSING ====== -->
+  <div class="tab-content" id="tab-antibiotics">
+    <!-- BIOMARKER TABLE -->
+    <div class="biomarker-section">
+      <h3 style="font-weight:600; color:#0a2942;">📊 Biomarkers: ESR, CRP, PCT — Diagnosis & Monitoring</h3>
+      <p style="color:#2d577b; font-size:0.95rem;">IWGDF/IDSA 2023: Use ESR, CRP, or PCT as adjuncts when clinical exam is equivocal. Serial monitoring guides treatment response.</p>
+      <table class="biomarker-table">
+        <thead>
+          <tr><th>Biomarker</th><th>Typical Values in DFO</th><th>Role in Monitoring</th><th>Clinical Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ESR</strong> (mm/hr)</td>
+            <td>Often elevated (~63 in DFO vs ~45 in soft tissue alone)</td>
+            <td>Decreases with successful treatment. Day 15: healed 52 vs non-healed 75 (p=0.02)</td>
+            <td>If ESR rising or not falling by day 15 → re-evaluate for inadequate source control or antibiotic resistance</td>
+          </tr>
+          <tr>
+            <td><strong>CRP</strong> (mg/L)</td>
+            <td>Elevated (~80) — not specific for DFO vs soft tissue</td>
+            <td>Significant drop by day 30 in healed wounds (16.6 vs 197.5, p=0.001)</td>
+            <td>Check baseline and day 15, 30. Failure to drop >50% by day 15 suggests treatment failure</td>
+          </tr>
+          <tr>
+            <td><strong>PCT</strong> (ng/mL)</td>
+            <td>May be elevated (~0.6) but not diagnostic for DFO</td>
+            <td>Rises in non-healing; day 15: healed 0.04 vs non-healed 0.8 (p=0.01)</td>
+            <td>Use as adjunct — rising PCT suggests persistent infection or superinfection</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:0.8rem; font-size:0.9rem; background:#eaf2f9; padding:0.6rem 1rem; border-radius:12px;">
+        <strong>📌 Clinical Pearl:</strong> Baseline biomarker levels do NOT reliably distinguish DFO from soft-tissue infection. However, <strong>falling ESR and CRP at day 15 and 30</strong> strongly correlates with treatment success. Check biomarkers at baseline, day 15, and day 30 for all DFO patients.
+      </div>
+    </div>
+
+    <!-- DOSING CARDS -->
+    <div style="background:white; border-radius:24px; padding:1.8rem 2rem; border:1px solid #e2ecf5; margin-bottom:2rem;">
+      <h3 style="font-weight:600; color:#0a2942;">💊 Antibiotic Dosing Schedules — Empiric & Culture-Guided</h3>
+      <p style="color:#2d577b; font-size:0.95rem; margin-bottom:0.8rem;">IWGDF/IDSA 2023 + UK SAPG. Always adjust for renal function and culture sensitivities.</p>
+
+      <div class="dosing-grid">
+        <div class="dosing-card">
+          <h4>🟢 Mild DFI (Oral)</h4>
+          <div class="drug">Flucloxacillin</div>
+          <div class="dose">1 g QDS (four times daily) PO — 1-2 weeks</div>
+          <div class="drug" style="margin-top:0.4rem;">Co-amoxiclav</div>
+          <div class="dose">625 mg TDS (three times daily) PO</div>
+          <div class="drug" style="margin-top:0.4rem;">Clindamycin (penicillin-allergic)</div>
+          <div class="dose">300-450 mg QDS PO</div>
+          <div class="drug" style="margin-top:0.4rem;">Doxycycline</div>
+          <div class="dose">100 mg BID PO (mild MRSA coverage)</div>
+          <div class="note">Duration: 1-2 weeks. Reassess at 48-72 hours.</div>
+        </div>
+
+        <div class="dosing-card">
+          <h4>🟡 Moderate DFI (IV/Oral)</h4>
+          <div class="drug">IV Flucloxacillin</div>
+          <div class="dose">1-2 g IV q6h</div>
+          <div class="drug" style="margin-top:0.4rem;">+ Metronidazole</div>
+          <div class="dose">400 mg PO TDS or 500 mg IV TDS</div>
+          <div class="drug" style="margin-top:0.4rem;">OR Piperacillin-Tazobactam</div>
+          <div class="dose">4.5 g IV q6-8h (Pseudomonas risk)</div>
+          <div class="drug" style="margin-top:0.4rem;">OR Ceftriaxone + Metronidazole</div>
+          <div class="dose">2 g IV once daily + Metronidazole 500 mg IV TDS</div>
+          <div class="note">Duration: 2-4 weeks. Step down to oral when improving.</div>
+        </div>
+
+        <div class="dosing-card">
+          <h4>🔴 Severe / DFO (6-week)</h4>
+          <div class="drug">IV Flucloxacillin</div>
+          <div class="dose">2 g IV QDS</div>
+          <div class="drug" style="margin-top:0.4rem;">+ Rifampicin (if MRSA/staphylococcal)</div>
+          <div class="dose">600 mg BID PO (or 450 mg if <50 kg)</div>
+          <div class="drug" style="margin-top:0.4rem;">Linezolid (MRSA/bone)</div>
+          <div class="dose">600 mg BID PO/IV (max 28 days due to myelotoxicity)</div>
+          <div class="drug" style="margin-top:0.4rem;">Daptomycin (MRSA alternative)</div>
+          <div class="dose">6-8 mg/kg IV once daily</div>
+          <div class="note">Duration: 6 weeks (no resection). After complete resection with negative margins: 2-5 days only. Positive margins: up to 3 weeks.</div>
+          <div class="alert">⚠️ Monitor LFTs with rifampicin. CBC weekly with linezolid.</div>
+        </div>
+
+        <div class="dosing-card">
+          <h4>🔵 MRSA-Specific Regimens</h4>
+          <div class="drug">Vancomycin (IV)</div>
+          <div class="dose">15-20 mg/kg IV q8-12h (trough 15-20 mcg/mL)</div>
+          <div class="drug" style="margin-top:0.4rem;">Daptomycin (IV)</div>
+          <div class="dose">6-8 mg/kg IV once daily</div>
+          <div class="drug" style="margin-top:0.4rem;">Linezolid (PO/IV)</div>
+          <div class="dose">600 mg BID — excellent bone penetration</div>
+          <div class="drug" style="margin-top:0.4rem;">TMP-SMX (PO)</div>
+          <div class="dose">1-2 DS tabs BID (limited bone data)</div>
+          <div class="note">MRSA risk: prior colonization, recent hospitalization, dialysis, long-term care, IVDU.</div>
+        </div>
+
+        <div class="dosing-card">
+          <h4>🟣 Pseudomonas Coverage</h4>
+          <div class="drug">Piperacillin-Tazobactam</div>
+          <div class="dose">4.5 g IV q6h (extended infusion if possible)</div>
+          <div class="drug" style="margin-top:0.4rem;">Cefepime + Metronidazole</div>
+          <div class="dose">2 g IV q8h + Metronidazole 500 mg IV TDS</div>
+          <div class="drug" style="margin-top:0.4rem;">Meropenem</div>
+          <div class="dose">1 g IV q8h (ESBL risk or severe penicillin allergy)</div>
+          <div class="drug" style="margin-top:0.4rem;">Ciprofloxacin (PO step-down)</div>
+          <div class="dose">750 mg PO BID</div>
+          <div class="note">Pseudomonas risk: macerated wounds, wet gangrene, tropical exposure, prior quinolone use.</div>
+        </div>
+
+        <div class="dosing-card">
+          <h4>🟤 OPAT Regimens</h4>
+          <div class="drug">Ceftriaxone</div>
+          <div class="dose">2 g IV once daily (via PICC/midline)</div>
+          <div class="drug" style="margin-top:0.4rem;">Daptomycin</div>
+          <div class="dose">6-8 mg/kg IV once daily</div>
+          <div class="drug" style="margin-top:0.4rem;">Ertapenem</div>
+          <div class="dose">1 g IV once daily (ESBL coverage)</div>
+          <div class="note">OPAT criteria: stable, reliable, home nursing support, weekly labs, ID follow-up.</div>
+        </div>
+      </div>
+      
+      <div style="font-size:0.85rem; color:#3d5a78; background:#f4f9ff; padding:0.6rem 1rem; border-radius:12px; margin-top:0.5rem;">
+        <strong>Note:</strong> All doses assume normal renal function. Adjust for CrCl <60 mL/min. Always obtain deep tissue/bone cultures BEFORE starting antibiotics when possible. De-escalate based on sensitivities.
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TAB 6: REGIONAL GUIDELINES ====== -->
+  <div class="tab-content" id="tab-guidelines">
+    <div class="interactive">
+      <h3 style="font-weight:600; color:#0a2942;">📋 Regional Guidelines — US, Canada, EU/UK</h3>
+      <p style="color:#2d577b; margin:0.2rem 0 0.2rem;">Filter by region to see specific recommendations</p>
+
+      <div class="filter-buttons" id="filterContainer">
+        <button class="filter-btn active" data-filter="all">🌍 All</button>
+        <button class="filter-btn" data-filter="us">🇺🇸 US</button>
+        <button class="filter-btn" data-filter="can">🇨🇦 Canada</button>
+        <button class="filter-btn" data-filter="eu">🇪🇺 EU / UK</button>
+      </div>
+
+      <table class="rec-table" id="recTable">
+        <thead>
+          <tr><th style="width:22%">Domain</th><th style="width:39%">Recommendation</th><th style="width:39%">Region / Source</th></tr>
+        </thead>
+        <tbody>
+          <tr data-tags="us can eu">
+            <td><strong>Diagnosis — Clinical</strong></td>
+            <td>DFI diagnosed by ≥2 local signs: swelling, erythema, pain, warmth, purulence. Systemic signs: fever, leukocytosis, hyperglycemia.</td>
+            <td>IWGDF/IDSA 2023 (All regions)</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Biomarkers</strong></td>
+            <td>ESR, CRP, or PCT may be used when clinical exam is equivocal. Serial monitoring at days 15 and 30 recommended.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Initial Imaging</strong></td>
+            <td>Plain X-ray (3 views) mandatory for all non-superficial DFI. Repeat at 2-4 weeks if initially negative but clinical suspicion persists.</td>
+            <td>IWGDF/IDSA, ACR</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Osteomyelitis — Initial</strong></td>
+            <td>PTB test + ESR/CRP/PCT + plain X-ray as combined initial workup. If all three abnormal → 90%+ probability of DFO.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Advanced Imaging</strong></td>
+            <td>MRI with contrast is preferred. WBC SPECT/CT or PET/CT if MRI contraindicated (pacemaker, severe claustrophobia, metal implants).</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Definitive DFO Diagnosis</strong></td>
+            <td>Bone biopsy (microbiology + histology) is gold standard. Perform before antibiotics if possible. Percutaneous approach safe in experienced hands.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Antibiotic Duration — Soft Tissue</strong></td>
+            <td>Mild: 1-2 weeks oral. Moderate/Severe: 2-4 weeks. Step down to oral when clinically improving.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Antibiotic Duration — DFO</strong></td>
+            <td>6 weeks if no bone resection. After complete resection with negative margins: 2-5 days only. Positive margins: up to 3 weeks.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+          <tr data-tags="us">
+            <td><strong>DFO Monitoring (US)</strong></td>
+            <td>Follow ESR/CRP at baseline, 4 weeks, and 6 weeks. Remission defined as no recurrence at 6 months. Consider ID consult for all DFO cases.</td>
+            <td>IDSA Clinical Practice Guidelines</td>
+          </tr>
+          <tr data-tags="us">
+            <td><strong>Offloading (US)</strong></td>
+            <td>TCC is gold standard. Medicare covers therapeutic shoes (1 pair/year) and custom inserts (3 pairs/year) for qualifying patients.</td>
+            <td>Medicare Therapeutic Shoe Bill</td>
+          </tr>
+          <tr data-tags="eu">
+            <td><strong>DFO Monitoring (UK)</strong></td>
+            <td>Review at 4-6 weeks. OPAT services widely available for IV therapy. Consider bone biopsy via interventional radiology if surgical biopsy not feasible.</td>
+            <td>NHS Scotland SAPG, NICE NG19</td>
+          </tr>
+          <tr data-tags="eu">
+            <td><strong>Wound Care (UK)</strong></td>
+            <td>Standardized wound assessment using TIMES framework. Silver dressings limited to 2 weeks. NPWT available via community services.</td>
+            <td>NICE NG19, BPS</td>
+          </tr>
+          <tr data-tags="can">
+            <td><strong>DFO Diagnosis (Canada)</strong></td>
+            <td>Percutaneous bone biopsy safe and effective. Combined microbiology + histopathology improves diagnostic yield to >95%.</td>
+            <td>IWGDF/IDSA 2023, Canadian Diabetes Association</td>
+          </tr>
+          <tr data-tags="can">
+            <td><strong>Offloading (Canada)</strong></td>
+            <td>TCC and RCW available. iTCC technique (RCW wrapped with fiberglass) gaining adoption. Custom footwear subsidized in some provinces.</td>
+            <td>Diabetes Canada Clinical Practice Guidelines</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>MDT Approach</strong></td>
+            <td>Multidisciplinary team required: podiatry, vascular surgery, ID, endocrinology, orthotics, PT/OT, wound care nursing, diabetic education.</td>
+            <td>IWGDF/IDSA 2023 (All regions)</td>
+          </tr>
+          <tr data-tags="us can eu">
+            <td><strong>Remission Definition</strong></td>
+            <td>6 months post-therapy without recurrence of infection or ulcer at the same site. Continue therapeutic footwear indefinitely.</td>
+            <td>IWGDF/IDSA 2023</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTNOTE -->
+  <div class="footnote" style="margin-top:2rem;">
+    <strong>📌 Key References (2023-2026)</strong><br>
+    • <strong>IWGDF/IDSA 2023 Joint Guidelines:</strong> Current international standard for DFI/DFO diagnosis and treatment.<br>
+    • <strong>Antibiotic Duration:</strong> 6 weeks DFO (no resection); 2-5 days after complete resection with negative margins; up to 3 weeks with positive margins.<br>
+    • <strong>Biomarker Monitoring:</strong> ESR, CRP at baseline, day 15, day 30. Declining trends predict healing. Rising values suggest treatment failure.<br>
+    • <strong>Offloading:</strong> TCC first-line for plantar DFU. Non-removable devices superior to removable. Always assess ABI before compression.<br>
+    • <strong>Rehabilitation:</strong> Early PT/OT referral essential. 5x increased fall risk with offloading devices. Functional recovery impacts long-term outcomes.<br>
+    • <strong>Remission:</strong> 6 months without recurrence. Therapeutic footwear for life.
+  </div>
+
+</div>
+
+<script>
+  // ----- TAB SWITCHING -----
+  function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+  }
+
+  // ----- DECISION TREE LOGIC -----
+  let stepState = {1:null, 2:null, 3:null, 4:null, 5:null, 6:null, 7:null};
+
+  function showStep(id) {
+    const el = document.getElementById('step' + id);
+    if (el) el.style.display = 'block';
+  }
+
+  function hideStep(id) {
+    const el = document.getElementById('step' + id);
+    if (el) el.style.display = 'none';
+  }
+
+  function resetFrom(step) {
+    for (let i = step + 1; i <= 7; i++) {
+      hideStep(i);
+      const res = document.getElementById('result' + i);
+      if (res) res.classList.remove('show');
+      stepState[i] = null;
+    }
+  }
+
+  function selectStep(step, choice) {
+    stepState[step] = choice;
+    const resultBox = document.getElementById('result' + step);
+    if (resultBox) {
+      resultBox.classList.add('show');
+      resultBox.classList.remove('warning', 'success');
+    }
+    resetFrom(step);
+
+    // Logic for each step
+    if (step === 1) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ DFI Confirmed:</strong> Proceed to vascular assessment and severity classification. Obtain tissue culture from base of wound after debridement (not swab).';
+        showStep(2);
+      } else {
+        resultBox.innerHTML = '<strong>❌ No Infection:</strong> Manage as uninfected neuropathic ulcer. <br>🔑 <strong>Key interventions:</strong> Sharp debridement, appropriate offloading (TCC/RCW), moisture-balance dressing, patient education. <br>⚠️ Do NOT prescribe antibiotics. <br>📋 Reassess weekly for signs of infection.';
+        resultBox.classList.add('success');
+      }
+    } else if (step === 2) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ Adequate Perfusion:</strong> Proceed with infection management. Offloading and wound care can proceed safely.';
+        showStep(3);
+      } else {
+        resultBox.innerHTML = '<strong>❌ PAD Suspected:</strong> <br>🔴 <strong>URGENT:</strong> Vascular surgery consultation. <br>📊 Obtain formal ABI/TBI + arterial duplex. <br>⚠️ Consider angiography if ABI <0.5. <br>🩹 NO compression until arterial status clarified. <br>💊 Antibiotics may have reduced tissue penetration — consider ID consult.';
+        resultBox.classList.add('warning');
+      }
+    } else if (step === 3) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ Moderate/Severe DFI:</strong> Hospitalize. Obtain deep tissue culture (surgical or curettage). Start empiric IV antibiotics. Assess for osteomyelitis. <br>📋 Consult ID. <br>🩹 Surgical debridement of all necrotic tissue.';
+        showStep(4);
+      } else {
+        resultBox.innerHTML = '<strong>❌ Mild DFI:</strong> <br>🏠 Outpatient management. <br>🧪 Tissue culture after debridement. <br>💊 Oral antibiotics (1-2 weeks): Flucloxacillin 1g QDS or Co-amoxiclav 625mg TDS. <br>👟 Offloading mandatory (RCW or TCC). <br>📋 Reassess at 48-72 hours.';
+        resultBox.classList.add('success');
+      }
+    } else if (step === 4) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ DFO Suspected:</strong> Proceed to confirmatory imaging. Bone biopsy if feasible before antibiotics.';
+        showStep(5);
+      } else {
+        resultBox.innerHTML = '<strong>❌ Low DFO Suspicion:</strong> Treat as soft-tissue DFI. <br>💊 Antibiotics 2-4 weeks. <br>👟 Offloading essential. <br>📊 Monitor ESR/CRP at day 15. If not improving → reconsider DFO with MRI.';
+        resultBox.classList.add('success');
+      }
+    } else if (step === 5) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ DFO Confirmed:</strong> <br>🦴 Bone biopsy (culture + histology) before antibiotics if possible. <br>💊 Start empiric IV antibiotics. <br>🔪 Assess for surgical resection (Step 6).';
+        showStep(6);
+      } else {
+        resultBox.innerHTML = '<strong>❌ DFO Excluded:</strong> Treat as deep soft-tissue infection. <br>💊 Culture-guided antibiotics × 2-4 weeks. <br>🩹 Wound care with NPWT if deep wound. <br>👟 Offloading device.';
+        resultBox.classList.add('success');
+      }
+    } else if (step === 6) {
+      if (choice === 'yes') {
+        resultBox.innerHTML = '<strong>✅ Surgical Resection Planned:</strong> <br>🔪 Intraoperative bone cultures × 3. <br>💊 If ALL infected bone resected + margins negative → antibiotics 2-5 DAYS only. <br>⚠️ If margins positive or residual infected bone → up to 3 weeks. <br>👟 Post-op offloading with half-shoe or wedge shoe. <br>🩹 NPWT for wound closure.';
+        showStep(7);
+      } else {
+        resultBox.innerHTML = '<strong>❌ Medical Therapy Only:</strong> <br>💊 6 WEEKS culture-guided antibiotics. <br>📊 Check ESR/CRP at baseline, day 15, day 30. <br>🧪 If no improvement at 4 weeks → reconsider surgical option. <br>👟 OFFLOADING CRITICAL during entire treatment period. <br>🏠 Consider OPAT for IV antibiotics.';
+        resultBox.classList.add('warning');
+        showStep(7);
+      }
+    } else if (step === 7) {
+      if (choice === 'plantar') {
+        resultBox.innerHTML = '<strong>👣 Plantar Ulcer Offloading:</strong> <br>🏆 <strong>First Line:</strong> TCC (Total Contact Cast) — changed weekly initially, then biweekly. <br>🔄 <strong>Alternative:</strong> iTCC (RCW wrapped with fiberglass tape to prevent removal). <br>📊 Expected healing: 90% in 6-8 weeks with TCC. <br>⚠️ Contraindications: Active infection, severe PAD, excessive drainage.';
+      } else if (choice === 'heel') {
+        resultBox.innerHTML = '<strong>🦶 Heel Ulcer Offloading:</strong> <br>🏆 <strong>First Line:</strong> Heel relief boot or TCC extended to include heel suspension. <br>🛏️ <strong>Adjunct:</strong> Pressure-relief mattress overlay for bed-bound patients. <br>⚠️ Heel ulcers have 2x higher amputation risk — aggressive offloading essential.';
+      } else {
+        resultBox.innerHTML = '<strong>📍 Non-Plantar Ulcer Offloading:</strong> <br>👞 Extra-depth therapeutic shoes with custom inserts. <br>🩴 Surgical shoe or Darco shoe for dorsal/interdigital ulcers. <br>📋 Ensure no rubbing or pressure from footwear on ulcer site.';
+      }
+      resultBox.classList.add('success');
+    }
+
+    // Highlight active button
+    const parent = document.getElementById('step' + step);
+    if (parent) {
+      const btns = parent.querySelectorAll('.btn-yes, .btn-no, .btn-maybe');
+      btns.forEach(b => b.classList.remove('active'));
+      let activeSelector = '.btn-yes';
+      if (choice === 'no') activeSelector = '.btn-no';
+      else if (choice === 'heel' || choice === 'nonplantar') activeSelector = '.btn-maybe';
+      else if (choice === 'plantar') activeSelector = '.btn-yes';
+      const activeBtn = parent.querySelector(activeSelector);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+  }
+
+  // Initialize first step
+  showStep(1);
+
+  // ----- TABLE FILTER -----
+  const filterButtons = document.querySelectorAll('#filterContainer .filter-btn');
+  const tableRows = document.querySelectorAll('#recTable tbody tr');
+
+  function filterTable(tag) {
+    tableRows.forEach(row => {
+      const tags = row.getAttribute('data-tags') || '';
+      if (tag === 'all' || tags.includes(tag)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      filterTable(this.getAttribute('data-filter'));
+    });
+  });
+
+  filterTable('all');
+</script>
+</body>
+</html>
